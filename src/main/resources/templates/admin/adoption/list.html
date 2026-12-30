@@ -20,7 +20,7 @@
     <table class="table">
         <thead><tr><th>ID</th><th>Animal</th><th>Applicant</th><th>Submitted</th><th>Status</th></tr></thead>
         <tbody><tr th:each="a : ${rows}">
-            <td th:text="${a.id}"></td><td th:text="${a.animal.name}"></td>
+            <td><a th:href="@{/admin/applications/{id}(id=${a.id})}" th:text="${a.id}"></a></td><td th:text="${a.animal.name}"></td>
             <td th:text="${a.applicant.fullName}"></td><td th:text="${a.submittedAt.toLocalDate()}"></td>
             <td><span th:replace="~{fragments :: status(${a.status.name()})}"></span></td>
         </tr></tbody>
@@ -29,3 +29,4 @@
 </section>
 </body>
 </html>
+
