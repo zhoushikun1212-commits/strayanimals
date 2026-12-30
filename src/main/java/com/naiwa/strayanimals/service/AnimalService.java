@@ -18,8 +18,11 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class AnimalService {
@@ -101,14 +104,30 @@ public class AnimalService {
     }
 
     public List<String> getMissingRequiredTreatments(Animal animal) {
+        return findMissing(animal, treatmentRepository.findByRequiredTrue());
+    }
+
+    /** The missing treatments of a whole list. The required treatments are read only once. */
+    public Map<Long, List<String>> getMissingRequiredTreatments(List<Animal> animals) {
+        List<Treatment> required = treatmentRepository.findByRequiredTrue();
+        Map<Long, List<String>> missing = new LinkedHashMap<>();
+        for (Animal animal : animals) {
+            missing.put(animal.getId(), findMissing(animal, required));
+        }
+        return missing;
+    }
+
+    private List<String> findMissing(Animal animal, List<Treatment> required) {
+        Set<Long> done = animal.getTreatments().stream()
+                .map(record -> record.getTreatment().getId())
+                .collect(Collectors.toSet());
         List<String> missing = new ArrayList<>();
         Integer ageMonths = calculateAgeInMonths(animal.getBirthDate());
-        for (Treatment treatment : treatmentRepository.findByRequiredTrue()) {
+        for (Treatment treatment : required) {
             Integer minAge = treatment.getMinAgeMonths();
             boolean canWait = "Neuter".equalsIgnoreCase(treatment.getName())
                     && minAge != null && ageMonths != null && ageMonths < minAge;
-            if (!canWait && !animalTreatmentRepository.existsByAnimalIdAndTreatmentId(
-                    animal.getId(), treatment.getId())) {
+            if (!canWait && !done.contains(treatment.getId())) {
                 missing.add(treatment.getName());
             }
         }

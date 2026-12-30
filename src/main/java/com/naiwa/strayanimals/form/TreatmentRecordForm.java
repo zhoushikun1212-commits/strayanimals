@@ -17,7 +17,7 @@ public class TreatmentRecordForm {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate treatedOn = LocalDate.now();
 
-    @Size(max = 120, message = "Clinic name must be at most 120 characters.")
+    @Size(max = 100, message = "Clinic name must be at most 100 characters.")
     private String clinic;
 
     @Size(max = 500, message = "Note must be at most 500 characters.")
