@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Adoption application</title></head>
+<body>
+<section>
+<div class="form-narrow">
+    <a th:href="@{/applications}">My applications</a>
+    <h1 th:text="${editing ? 'Edit application' : 'Apply to adopt'}"></h1>
+    <h2 th:text="${animal.name}"></h2>
+    <form method="post" th:action="${editing} ? @{/applications/{id}/edit(id=${applicationId})} : @{/animals/{id}/apply(id=${animal.id})}" th:object="${form}" novalidate>
+        <div class="mb-3">
+            <label for="housingType" class="form-label">Where will the animal live?</label>
+            <select class="form-select" id="housingType" th:field="*{housingType}" th:errorclass="is-invalid"><option value="">Choose housing</option><option value="HOUSE">House</option><option value="APARTMENT">Apartment</option><option value="OTHER">Other</option></select>
+            <div class="invalid-feedback d-block" th:errors="*{housingType}"></div>
+        </div>
+        <div class="mb-3">
+            <label for="hasExperience" class="form-label">I have cared for pets before</label>
+            <input type="checkbox" id="hasExperience" th:field="*{hasExperience}" th:errorclass="is-invalid">
+            <div class="invalid-feedback d-block" th:errors="*{hasExperience}"></div>
+        </div>
+        <div class="mb-3">
+            <label for="currentPets" class="form-label">Current pets (optional)</label>
+            <input class="form-control" maxlength="200" id="currentPets" th:field="*{currentPets}" th:errorclass="is-invalid">
+            <div class="invalid-feedback d-block" th:errors="*{currentPets}"></div>
+        </div>
+        <div class="mb-3">
+            <label for="reason" class="form-label">Why do you want to adopt this animal?</label>
+            <textarea class="form-control" maxlength="1000" rows="4" id="reason" th:field="*{reason}" th:errorclass="is-invalid"></textarea>
+            <div class="invalid-feedback d-block" th:errors="*{reason}"></div>
+        </div>
+        <div class="mb-3" th:if="${needsDate}">
+            <label for="neuterDueOn" class="form-label">Planned neutering date</label>
+            <input class="form-control" type="date" id="neuterDueOn" th:field="*{neuterDueOn}" th:errorclass="is-invalid">
+            <div class="invalid-feedback d-block" th:errors="*{neuterDueOn}"></div>
+        </div>
+        <div class="mb-3">
+            <label for="agreedTerms" class="form-label">I agree to the adoption terms and follow-up checks.</label>
+            <input type="checkbox" id="agreedTerms" th:field="*{agreedTerms}" th:errorclass="is-invalid">
+            <div class="invalid-feedback d-block" th:errors="*{agreedTerms}"></div>
+        </div>
+        <button class="btn btn-main" type="submit" th:text="${editing ? 'Save changes' : 'Submit application'}"></button>
+    </form>
+</div>
+</section>
+</body>
+</html>
+
