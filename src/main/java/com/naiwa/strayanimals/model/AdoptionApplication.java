@@ -1,5 +1,6 @@
 package com.naiwa.strayanimals.model;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -10,6 +11,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
@@ -17,6 +20,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Model: one row of the adoption_applications table.
@@ -74,13 +79,22 @@ public class AdoptionApplication {
 
     private LocalDateTime reviewedAt;
 
+    /** Saved together with the application, because of the cascade. */
+    @OneToMany(mappedBy = "application", cascade = CascadeType.ALL)
+    @OrderBy("dueOn")
+    private List<FollowUp> followUps = new ArrayList<>();
+
     public AdoptionApplication() {
         // JPA needs a constructor without parameters.
     }
 
-    /** PENDING to APPROVED. */
+    /** PENDING to APPROVED. Also plans follow-ups after one week, one month and three months (R3). */
     public void approve(User admin, String note) {
         decide(ApplicationStatus.APPROVED, admin, note);
+        LocalDate today = LocalDate.now();
+        followUps.add(new FollowUp(this, today.plusWeeks(1)));
+        followUps.add(new FollowUp(this, today.plusMonths(1)));
+        followUps.add(new FollowUp(this, today.plusMonths(3)));
     }
 
     /** PENDING to REJECTED. */
@@ -188,5 +202,9 @@ public class AdoptionApplication {
 
     public LocalDateTime getReviewedAt() {
         return reviewedAt;
+    }
+
+    public List<FollowUp> getFollowUps() {
+        return followUps;
     }
 }
