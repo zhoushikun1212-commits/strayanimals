@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>My reports</title>
+</head>
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="mb-0">My reports</h1>
+        <a class="btn btn-main" th:href="@{/rescues/new}">Report a stray</a>
+    </div>
+
+    <div class="panel table-responsive" th:unless="${#lists.isEmpty(cases)}">
+        <table class="table align-middle">
+            <thead>
+            <tr>
+                <th scope="col">Location</th>
+                <th scope="col">Animal</th>
+                <th scope="col">Reported on</th>
+                <th scope="col">Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${cases}">
+                <td><a th:href="@{/rescues/{id}(id=${item.id})}" th:text="${item.location}">Location</a></td>
+                <td th:text="${#strings.abbreviate(item.description, 60)}">Description</td>
+                <td th:text="${#temporals.format(item.reportedAt, 'yyyy-MM-dd')}">2026-01-01</td>
+                <td><span th:replace="~{fragments :: status(${item.status})}">Status</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p th:if="${#lists.isEmpty(cases)}">You have not reported an animal yet.</p>
+</section>
+</body>
+</html>
