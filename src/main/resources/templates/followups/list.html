@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>My follow-ups</title>
+</head>
+<body>
+<section>
+    <h1>My follow-ups</h1>
+    <p>After an adoption we ask how the animal is doing: after one week, one month and three months.</p>
+
+    <div class="panel table-responsive" th:unless="${#lists.isEmpty(followUps)}">
+        <table class="table align-middle">
+            <thead>
+            <tr>
+                <th scope="col">Animal</th>
+                <th scope="col">Due on</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="visually-hidden">Action</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${followUps}">
+                <td th:text="${item.application.animal.name}">Name</td>
+                <td th:text="${item.dueOn}">2026-01-01</td>
+                <td>
+                    <span th:replace="~{fragments :: status(${item.status})}">Status</span>
+                    <span class="text-danger ms-1" th:if="${item.overdue}">Overdue</span>
+                </td>
+                <td class="text-end">
+                    <a class="btn btn-sm" th:href="@{/follow-ups/{id}(id=${item.id})}"
+                       th:classappend="${item.status.name() == 'WAITING'} ? 'btn-main' : 'btn-outline-main'"
+                       th:text="${item.status.name() == 'WAITING'} ? 'Send update' : 'View'">View</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p th:if="${#lists.isEmpty(followUps)}">You have no follow-ups. They appear here after an adoption is approved.</p>
+</section>
+</body>
+</html>

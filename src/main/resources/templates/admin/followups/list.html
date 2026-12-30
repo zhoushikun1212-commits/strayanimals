@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Manage follow-ups</title>
+</head>
+<body>
+<section>
+    <h1>Manage follow-ups</h1>
+
+    <div class="alert alert-warning" th:if="${overdueCount > 0 and !overdue}">
+        Overdue follow-ups: <strong th:text="${overdueCount}">0</strong>.
+        <a class="alert-link" th:href="@{/admin/follow-ups(overdue=true)}">Show them</a>
+    </div>
+
+    <form class="panel py-3 mb-4" method="get" th:action="@{/admin/follow-ups}">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="status">Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">All statuses</option>
+                    <option th:each="option : ${statuses}" th:value="${option}" th:selected="${option == selectedStatus}"
+                            th:text="${#strings.capitalize(#strings.toLowerCase(option))}">Waiting</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="overdue" name="overdue" value="true" th:checked="${overdue}">
+                    <label class="form-check-label" for="overdue">Overdue only</label>
+                </div>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button class="btn btn-main" type="submit">Search</button>
+                <a class="btn btn-outline-secondary" th:href="@{/admin/follow-ups}">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="panel table-responsive" th:unless="${#lists.isEmpty(followUps)}">
+        <table class="table align-middle">
+            <thead>
+            <tr>
+                <th scope="col">Animal</th>
+                <th scope="col">Adopter</th>
+                <th scope="col">Due on</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="visually-hidden">Action</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${followUps}">
+                <td th:text="${item.application.animal.name}">Name</td>
+                <td th:text="${item.application.applicant.fullName}">Name</td>
+                <td th:text="${item.dueOn}">2026-01-01</td>
+                <td>
+                    <span th:replace="~{fragments :: status(${item.status})}">Status</span>
+                    <span class="text-danger ms-1" th:if="${item.overdue}">Overdue</span>
+                </td>
+                <td class="text-end"><a class="btn btn-outline-main btn-sm" th:href="@{/follow-ups/{id}(id=${item.id})}">Open</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p th:if="${#lists.isEmpty(followUps)}">No follow-ups match your search.</p>
+</section>
+</body>
+</html>
