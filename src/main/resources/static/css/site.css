@@ -45,6 +45,10 @@ h2 { font-size: 1.3rem; font-weight: 700; margin: 2.5rem 0 1rem; }
 .status-IN_CARE, .status-REPORTED, .status-ASSIGNED, .status-PENDING, .status-WAITING, .status-SUBMITTED, .status-OPEN { background: #fbeacb; color: #7a4700; }
 .status-REJECTED, .status-PROBLEM, .status-CONFIRMED { background: #f8dcd8; color: #8c2318; }
 
+/* Photos: always 4:3, so cards and lists stay even */
+.photo { display: grid; place-items: center; max-width: 24rem; aspect-ratio: 4 / 3; overflow: hidden; border-radius: .5rem; background: #eee8da; color: var(--muted); }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+
 /* Home page */
 .intro { padding: 1.5rem 0 .5rem; max-width: 40rem; }
 .intro h1 { font-size: 2.4rem; margin-bottom: .75rem; }

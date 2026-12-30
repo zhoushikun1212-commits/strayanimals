@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>The photo is too large</title>
+</head>
+<body>
+<section class="error-page">
+    <h1>The photo is too large</h1>
+    <p>The limit is 5 MB. Please go back and choose a smaller photo.</p>
+    <a class="btn btn-main" th:href="@{/}">Back to the home page</a>
+</section>
+</body>
+</html>

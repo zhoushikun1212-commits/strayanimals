@@ -7,5 +7,21 @@
 <span th:fragment="status(value)" class="status" th:classappend="${'status-' + value}"
       th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(value, '_', ' ')))}">Status</span>
 
+<!-- Photo field for a form. The form needs enctype="multipart/form-data", and the
+     controller receives the file as @RequestParam MultipartFile photo.
+     Use: <div th:replace="~{fragments :: photoInput}"></div> -->
+<div th:fragment="photoInput" class="mb-3">
+    <label class="form-label" for="photo">Photo (optional)</label>
+    <input class="form-control" type="file" id="photo" name="photo" accept="image/jpeg,image/png">
+    <div class="form-text">JPG or PNG, up to 5 MB.</div>
+</div>
+
+<!-- Saved photo, or a grey box when there is none.
+     Use: <div th:replace="~{fragments :: photo(${animal.photoPath}, ${animal.name})}"></div> -->
+<div th:fragment="photo(name, description)" class="photo">
+    <img th:if="${name}" th:src="@{/uploads/{file}(file=${name})}" th:alt="${description}">
+    <span th:unless="${name}">No photo</span>
+</div>
+
 </body>
 </html>
