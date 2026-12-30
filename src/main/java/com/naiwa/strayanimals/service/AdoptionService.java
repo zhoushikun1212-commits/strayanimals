@@ -56,7 +56,7 @@ public class AdoptionService {
     public AdoptionApplication prepare(Long animalId, Long editId) {
         User user = adopter();
         if (!user.isCanAdopt()) {
-            throw new IllegalArgumentException("Your adoption privileges are suspended.");
+            throw new IllegalArgumentException("Your adoption privileges are suspended. Reason: " + user.getSuspendReason());
         }
         AdoptionApplication a;
         if (editId == null) {
