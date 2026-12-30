@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Application details</title></head>
+<body>
+<section>
+<a th:href="@{/admin/applications}">All applications</a>
+<h1 th:text="${app.animal.name}"></h1>
+<span th:replace="~{fragments :: status(${app.status.name()})}"></span>
+<div class="row mt-3">
+    <div class="col-md-4"><div th:replace="~{fragments :: photo(${app.animal.photoPath}, ${app.animal.name})}"></div></div>
+    <dl class="col-md-8">
+        <dt>Applicant</dt><dd th:text="${app.applicant.fullName}"></dd><dt>Submitted</dt><dd th:text="${app.submittedAt.toLocalDate()}"></dd>
+        <dt>Housing</dt><dd th:text="${app.housingType}"></dd>
+        <dt>Pet care experience</dt><dd th:text="${app.hasExperience ? 'Yes' : 'No'}"></dd>
+        <dt>Current pets</dt><dd th:text="${app.currentPets}"></dd>
+        <dt>Reason</dt><dd class="text-break" th:text="${app.reason}"></dd>
+        <dt th:if="${app.neuterDueOn != null}">Neutering date</dt><dd th:text="${app.neuterDueOn}"></dd>
+    </dl>
+</div>
+<form th:if="${app.status.name() == 'PENDING'}" th:object="${reviewForm}"
+      method="post" th:action="@{/admin/applications/{id}(id=${app.id})}">
+    <label for="note">Interview notes (optional)</label>
+    <textarea class="form-control" th:field="*{note}" maxlength="1000" rows="3"></textarea>
+    <div class="text-danger" th:errors="*{note}"></div>
+    <p class="mt-3">Approval schedules three follow-ups and rejects all other pending applications for this animal.</p>
+    <button type="submit" class="btn btn-main" name="decision" value="APPROVE"
+            onclick="return confirm('Approve this application and reject the other pending applications for this animal?')">Approve</button>
+    <button type="submit" class="btn btn-outline-danger" name="decision" value="REJECT"
+            onclick="return confirm('Reject this application?')">Reject</button>
+    <div class="text-danger" th:errors="*{decision}"></div>
+</form>
+<div th:if="${app.reviewedAt != null}">
+    <h2>Review</h2>
+    <p th:text="${app.reviewedAt.toLocalDate()}"></p>
+    <p class="text-break" th:text="${app.interviewNote}"></p>
+</div>
+</section>
+</body>
+</html>
