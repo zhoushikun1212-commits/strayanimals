@@ -1,6 +1,8 @@
 package com.naiwa.strayanimals.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -20,22 +22,26 @@ public class Animal {
     @JoinColumn(name = "rescue_case_id", nullable = false)
     private RescueCase rescueCase;
 
-    @Column(nullable = false, length = 120)
+    @NotBlank(message = "Animal name is required")
+    @Size(max = 60)
+    @Column(nullable = false, length = 60)
     private String name;
 
-    @Column(nullable = false, length = 40)
+    @NotBlank(message = "Species is required")
+    @Column(nullable = false, length = 10)
     private String species;
 
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 10)
     private String sex = "UNKNOWN";
 
     @Column(name = "birth_date")
     private LocalDate birthDate;
 
-    @Column(nullable = false, length = 30)
+    @Column(nullable = false, length = 20)
     private String status = "IN_CARE";
 
-    @Column(columnDefinition = "TEXT")
+    @Size(max = 1000)
+    @Column(length = 1000)
     private String description;
 
     @Column(name = "photo_path", length = 255)

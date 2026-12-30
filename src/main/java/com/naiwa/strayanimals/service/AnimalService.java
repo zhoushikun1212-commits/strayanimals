@@ -1,6 +1,8 @@
 package com.naiwa.strayanimals.service;
 
 import com.naiwa.strayanimals.model.Animal;
+import com.naiwa.strayanimals.model.CaseStatus;
+import com.naiwa.strayanimals.model.RescueCase;
 import com.naiwa.strayanimals.model.Trait;
 import com.naiwa.strayanimals.model.Treatment;
 import com.naiwa.strayanimals.repository.AnimalRepository;
@@ -54,9 +56,11 @@ public class AnimalService {
 
     @Transactional
     public Animal createAnimal(Animal animal, List<Long> traitIds) {
-        if (animal.getStatus() == null || animal.getStatus().isBlank()) {
-            animal.setStatus("IN_CARE");
+        RescueCase rescueCase = animal.getRescueCase();
+        if (rescueCase == null || rescueCase.getStatus() != CaseStatus.RESCUED) {
+            throw new IllegalStateException("An animal record needs a rescued case.");
         }
+        animal.setStatus("IN_CARE");
         if (animal.getSex() == null || animal.getSex().isBlank()) {
             animal.setSex("UNKNOWN");
         }
@@ -85,20 +89,18 @@ public class AnimalService {
     }
 
     /**
-     * Checks whether the animal has completed all required treatments eligible for its current age.
+     * R1: every required treatment must be recorded.
+     * Only the neuter treatment can wait, and only when the animal is known to be too young.
      */
     public boolean hasCompletedRequiredTreatments(Animal animal) {
-        List<Treatment> requiredTreatments = treatmentRepository.findByRequiredTrue();
         Integer ageMonths = calculateAgeInMonths(animal.getBirthDate());
-
-        for (Treatment treatment : requiredTreatments) {
+        for (Treatment treatment : treatmentRepository.findByRequiredTrue()) {
             Integer minAge = treatment.getMinAgeMonths();
-            boolean ageEligible = (minAge == null) || (ageMonths != null && ageMonths >= minAge);
-            if (ageEligible) {
-                boolean done = animalTreatmentRepository.existsByAnimalIdAndTreatmentId(animal.getId(), treatment.getId());
-                if (!done) {
-                    return false;
-                }
+            boolean canWait = "Neuter".equalsIgnoreCase(treatment.getName())
+                    && minAge != null && ageMonths != null && ageMonths < minAge;
+            if (!canWait && !animalTreatmentRepository.existsByAnimalIdAndTreatmentId(
+                    animal.getId(), treatment.getId())) {
+                return false;
             }
         }
         return true;
@@ -135,16 +137,6 @@ public class AnimalService {
             throw new IllegalStateException("Animal has not completed all required treatments for its age.");
         }
         animal.setStatus("AVAILABLE");
-        return animalRepository.save(animal);
-    }
-
-    @Transactional
-    public Animal updateStatus(Long animalId, String newStatus) {
-        Animal animal = getAnimalById(animalId);
-        if ("AVAILABLE".equals(newStatus)) {
-            return markAsAvailable(animalId);
-        }
-        animal.setStatus(newStatus);
         return animalRepository.save(animal);
     }
 

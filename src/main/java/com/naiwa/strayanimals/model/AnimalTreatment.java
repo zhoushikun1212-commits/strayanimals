@@ -19,7 +19,7 @@ public class AnimalTreatment {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // 显式指定 FetchType.LAZY（默认是 EAGER）
+    // LAZY must be set explicitly, because @ManyToOne is EAGER by default
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "animal_id", nullable = false)
     private Animal animal;
