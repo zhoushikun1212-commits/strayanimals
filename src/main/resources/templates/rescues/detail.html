@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Rescue case</title>
+</head>
+<body>
+<!-- isReporter: may edit or delete. isStaff: a volunteer or an administrator. The server checks both again. -->
+<section th:with="isReporter=${rescueCase.reporter.id == currentUser.id},
+                  isStaff=${currentUser.role.name() != 'ADOPTER'},
+                  isAdmin=${currentUser.role.name() == 'ADMIN'},
+                  state=${rescueCase.status.name()}">
+    <a class="btn btn-outline-secondary btn-sm mb-3" th:href="${isStaff} ? @{/volunteer/rescues} : @{/rescues}">&larr; Back to the list</a>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="mb-0" th:text="'Rescue case #' + ${rescueCase.id}">Rescue case</h1>
+        <span th:replace="~{fragments :: status(${rescueCase.status})}">Status</span>
+    </div>
+
+    <div class="panel py-3">
+        <div class="row g-4">
+            <div class="col-md-5">
+                <div th:replace="~{fragments :: photo(${rescueCase.photoPath}, 'Reported animal')}"></div>
+            </div>
+            <div class="col-md-7">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Location</dt>
+                    <dd class="col-sm-8" th:text="${rescueCase.location}">Location</dd>
+                    <dt class="col-sm-4">Description</dt>
+                    <dd class="col-sm-8 text-break" th:text="${rescueCase.description}">Description</dd>
+                    <dt class="col-sm-4">Reported by</dt>
+                    <dd class="col-sm-8">
+                        <span th:text="${rescueCase.reporter.fullName}">Name</span>
+                        <span th:if="${isStaff and rescueCase.reporter.phone != null}" th:text="'(' + ${rescueCase.reporter.phone} + ')'">Phone</span>
+                    </dd>
+                    <dt class="col-sm-4">Reported at</dt>
+                    <dd class="col-sm-8" th:text="${#temporals.format(rescueCase.reportedAt, 'yyyy-MM-dd HH:mm')}">Time</dd>
+                    <dt class="col-sm-4">Volunteer</dt>
+                    <dd class="col-sm-8" th:text="${rescueCase.volunteer != null} ? ${rescueCase.volunteer.fullName} : 'Nobody yet'">Volunteer</dd>
+                    <th:block th:if="${rescueCase.rescuedAt != null}">
+                        <dt class="col-sm-4">Rescued at</dt>
+                        <dd class="col-sm-8" th:text="${#temporals.format(rescueCase.rescuedAt, 'yyyy-MM-dd HH:mm')}">Time</dd>
+                    </th:block>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        <th:block th:if="${isReporter and state == 'REPORTED'}">
+            <a class="btn btn-outline-main" th:href="@{/rescues/{id}/edit(id=${rescueCase.id})}">Edit report</a>
+            <form method="post" th:action="@{/rescues/{id}/delete(id=${rescueCase.id})}"
+                  onsubmit="return confirm('Delete this report?');">
+                <button class="btn btn-outline-danger" type="submit">Delete report</button>
+            </form>
+        </th:block>
+
+        <form method="post" th:if="${isStaff and state == 'REPORTED'}"
+              th:action="@{/volunteer/rescues/{id}/take(id=${rescueCase.id})}">
+            <button class="btn btn-main" type="submit">Take this case</button>
+        </form>
+        <th:block th:with="canHandle=${isAdmin or (rescueCase.volunteer != null and rescueCase.volunteer.id == currentUser.id)}">
+            <form method="post" th:if="${state == 'ASSIGNED' and canHandle}"
+                  th:action="@{/volunteer/rescues/{id}/rescued(id=${rescueCase.id})}">
+                <button class="btn btn-main" type="submit">Mark as rescued</button>
+            </form>
+            <form method="post" th:if="${isStaff and (state == 'REPORTED' or (state == 'ASSIGNED' and canHandle))}"
+                  th:action="@{/volunteer/rescues/{id}/close(id=${rescueCase.id})}"
+                  onsubmit="return confirm('Close this case without a rescue?');">
+                <button class="btn btn-outline-secondary" type="submit">Close case</button>
+            </form>
+        </th:block>
+        <a class="btn btn-main" th:if="${isStaff and state == 'RESCUED'}" th:href="@{/volunteer/animals/new}">Add animal record</a>
+    </div>
+</section>
+</body>
+</html>

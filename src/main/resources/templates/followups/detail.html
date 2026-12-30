@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Follow-up</title>
+</head>
+<body>
+<!-- The adopter answers, an administrator reviews. The server checks both again. -->
+<section th:with="isAdopter=${followUp.application.applicant.id == currentUser.id},
+                  isAdmin=${currentUser.role.name() == 'ADMIN'},
+                  state=${followUp.status.name()}">
+    <a class="btn btn-outline-secondary btn-sm mb-3" th:href="${isAdmin} ? @{/admin/follow-ups} : @{/follow-ups}">&larr; Back to the list</a>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="mb-0" th:text="'Follow-up for ' + ${followUp.application.animal.name}">Follow-up</h1>
+        <span th:replace="~{fragments :: status(${followUp.status})}">Status</span>
+    </div>
+
+    <div class="panel py-3">
+        <div class="row g-4">
+            <div class="col-md-5" th:if="${followUp.photoPath != null}">
+                <div th:replace="~{fragments :: photo(${followUp.photoPath}, ${followUp.application.animal.name})}"></div>
+            </div>
+            <div class="col-md-7">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Adopter</dt>
+                    <dd class="col-sm-8" th:text="${followUp.application.applicant.fullName}">Name</dd>
+                    <dt class="col-sm-4">Due on</dt>
+                    <dd class="col-sm-8">
+                        <span th:text="${followUp.dueOn}">2026-01-01</span>
+                        <span class="text-danger ms-1" th:if="${followUp.overdue}">Overdue</span>
+                    </dd>
+                    <th:block th:if="${followUp.submittedAt != null}">
+                        <dt class="col-sm-4">Sent at</dt>
+                        <dd class="col-sm-8" th:text="${#temporals.format(followUp.submittedAt, 'yyyy-MM-dd HH:mm')}">Time</dd>
+                        <dt class="col-sm-4">Note</dt>
+                        <dd class="col-sm-8 text-break" th:text="${followUp.conditionNote}">Note</dd>
+                    </th:block>
+                    <th:block th:if="${followUp.reviewer != null}">
+                        <dt class="col-sm-4">Reviewed by</dt>
+                        <dd class="col-sm-8" th:text="${followUp.reviewer.fullName}">Name</dd>
+                    </th:block>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <form class="form-narrow mt-4" method="post" enctype="multipart/form-data" novalidate
+          th:if="${isAdopter and state == 'WAITING'}"
+          th:object="${form}" th:action="@{/follow-ups/{id}(id=${followUp.id})}">
+        <div class="mb-3">
+            <label class="form-label" for="note">How is the animal doing?</label>
+            <textarea class="form-control" rows="4" th:field="*{note}" th:errorclass="is-invalid"
+                      placeholder="For example: eating well, sleeping a lot, playing with my dog"></textarea>
+            <div class="invalid-feedback" th:errors="*{note}">Error</div>
+        </div>
+        <div th:replace="~{fragments :: photoInput}"></div>
+        <button class="btn btn-main" type="submit">Send update</button>
+    </form>
+
+    <div class="d-flex flex-wrap gap-2 mt-3" th:if="${isAdmin}">
+        <form method="post" th:if="${state == 'SUBMITTED'}" th:action="@{/admin/follow-ups/{id}/review(id=${followUp.id})}">
+            <button class="btn btn-main" type="submit" name="passed" value="true">Mark as passed</button>
+            <button class="btn btn-outline-danger" type="submit" name="passed" value="false">Mark as a problem</button>
+        </form>
+        <form method="post" th:if="${followUp.overdue}" th:action="@{/admin/follow-ups/{id}/missed(id=${followUp.id})}"
+              onsubmit="return confirm('The adopter did not answer. Mark this follow-up as a problem?');">
+            <button class="btn btn-outline-danger" type="submit">No answer: mark as a problem</button>
+        </form>
+    </div>
+</section>
+</body>
+</html>

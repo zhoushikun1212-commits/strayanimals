@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Manage rescue cases</title>
+</head>
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="mb-0">Manage rescue cases</h1>
+        <a class="btn btn-outline-main" th:href="@{/volunteer/rescues/summary}">Summary</a>
+    </div>
+
+    <form class="panel py-3 mb-4" method="get" th:action="@{/volunteer/rescues}">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="status">Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">All statuses</option>
+                    <option th:each="option : ${statuses}" th:value="${option}" th:selected="${option == selectedStatus}"
+                            th:text="${#strings.capitalize(#strings.toLowerCase(option))}">Reported</option>
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label" for="location">Location</label>
+                <input class="form-control" type="text" id="location" name="location" th:value="${location}">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button class="btn btn-main" type="submit">Search</button>
+                <a class="btn btn-outline-secondary" th:href="@{/volunteer/rescues}">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="panel table-responsive" th:unless="${#lists.isEmpty(cases)}">
+        <table class="table align-middle">
+            <thead>
+            <tr>
+                <th scope="col">Case</th>
+                <th scope="col">Location</th>
+                <th scope="col">Reported by</th>
+                <th scope="col">Reported on</th>
+                <th scope="col">Volunteer</th>
+                <th scope="col">Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="item : ${cases}">
+                <td th:text="'#' + ${item.id}">#1</td>
+                <td><a th:href="@{/rescues/{id}(id=${item.id})}" th:text="${item.location}">Location</a></td>
+                <td th:text="${item.reporter.fullName}">Name</td>
+                <td th:text="${#temporals.format(item.reportedAt, 'yyyy-MM-dd')}">2026-01-01</td>
+                <td th:text="${item.volunteer != null} ? ${item.volunteer.fullName} : '-'">Volunteer</td>
+                <td><span th:replace="~{fragments :: status(${item.status})}">Status</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p th:if="${#lists.isEmpty(cases)}">No cases match your search.</p>
+</section>
+</body>
+</html>
