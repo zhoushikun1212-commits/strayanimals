@@ -6,9 +6,12 @@
 </head>
 <body>
 <section class="error-page">
-    <h1>The photo is too large</h1>
-    <p>The limit is 5 MB. Please go back and choose a smaller photo.</p>
-    <a class="btn btn-main" th:href="@{/}">Back to the home page</a>
+    <div>
+        <h1>The photo is too large</h1>
+        <p>The limit is 5 MB. Please go back and choose a smaller photo.</p>
+        <a class="btn btn-main" th:href="@{/}">Back to the home page</a>
+    </div>
+    <img th:src="@{/images/lost.png}" alt="">
 </section>
 </body>
 </html>
