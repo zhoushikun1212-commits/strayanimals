@@ -36,7 +36,10 @@
             </tbody>
         </table>
     </div>
-    <p th:if="${#lists.isEmpty(followUps)}">You have no follow-ups. They appear here after an adoption is approved.</p>
+    <div class="empty" th:if="${#lists.isEmpty(followUps)}">
+        <img th:src="@{/images/box.png}" alt="">
+        <p>You have no follow-ups. They appear here after an adoption is approved.</p>
+    </div>
 </section>
 </body>
 </html>

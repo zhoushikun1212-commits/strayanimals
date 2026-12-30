@@ -6,9 +6,12 @@
 </head>
 <body>
 <section class="error-page">
-    <h1>You cannot open this page</h1>
-    <p>Your account does not have permission for it. Log in with a different account, or ask an administrator.</p>
-    <a class="btn btn-main" th:href="@{/}">Back to the home page</a>
+    <div>
+        <h1>You cannot open this page</h1>
+        <p>Your account does not have permission for it. Log in with a different account, or ask an administrator.</p>
+        <a class="btn btn-main" th:href="@{/}">Back to the home page</a>
+    </div>
+    <img th:src="@{/images/lost.png}" alt="">
 </section>
 </body>
 </html>

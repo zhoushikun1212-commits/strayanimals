@@ -1,16 +1,39 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout :: layout(~{::title}, ~{::section})}">
 <head>
     <title>Stray Animals</title>
 </head>
 <body>
 <section>
-    <div class="intro">
-        <h1>Help a stray animal find a home</h1>
-        <p>Report an animal you have seen on campus, or apply to adopt one that is ready.</p>
-        <a class="btn btn-main" th:href="@{/animals}">See the animals</a>
-        <a class="btn btn-outline-main" th:href="@{/rescues/new}">Report a stray</a>
+    <div class="hero">
+        <div class="hero-text">
+            <h1>Help a stray animal find a home</h1>
+            <p>Report an animal you have seen on campus, or apply to adopt one that is ready.</p>
+            <a class="btn btn-main" th:href="@{/animals}">See the animals</a>
+            <a class="btn btn-outline-main" th:href="@{/rescues/new}">Report a stray</a>
+        </div>
+        <img th:src="@{/images/home.png}" alt="">
+    </div>
+    <div class="ground"></div>
+
+    <div class="ready" th:unless="${#lists.isEmpty(animals)}">
+        <div>
+            <h2>Ready for a home</h2>
+            <p>These animals have their vaccine and deworming, and they are waiting for someone.</p>
+            <a th:href="@{/animals}">See all animals</a>
+        </div>
+        <div class="row g-4">
+            <div class="col-sm-6" th:each="animal : ${animals}">
+                <div class="panel h-100">
+                    <div class="mb-3">
+                        <div th:replace="~{fragments :: photo(${animal.photoPath}, ${animal.name})}"></div>
+                    </div>
+                    <h3 class="h5 mb-1"><a th:href="@{/animals/{id}(id=${animal.id})}" th:text="${animal.name}">Name</a></h3>
+                    <p class="mb-0" th:text="${animal.description}">Description</p>
+                </div>
+            </div>
+        </div>
     </div>
 
     <h2>How it works</h2>

@@ -16,11 +16,15 @@
     <div class="form-text">JPG or PNG, up to 5 MB.</div>
 </div>
 
-<!-- Saved photo, or a grey box when there is none.
+<!-- Saved photo, or a drawing when there is none. The drawing depends on the species of the
+     animal on the page. A page without an animal, such as a rescue case, shows the box.
      Use: <div th:replace="~{fragments :: photo(${animal.photoPath}, ${animal.name})}"></div> -->
-<div th:fragment="photo(name, description)" class="photo">
+<div th:fragment="photo(name, description)" class="photo"
+     th:with="pet=${animal ?: app?.animal ?: followUp?.application?.animal},
+              drawing=${pet == null ? 'box' : #strings.toLowerCase(pet.species)}">
     <img th:if="${name}" th:src="@{/uploads/{file}(file=${name})}" th:alt="${description}">
-    <span th:unless="${name}">No photo</span>
+    <img th:unless="${name}" class="drawing" th:classappend="${'drawing-' + drawing}"
+         th:src="@{/images/{file}.png(file=${drawing})}" alt="No photo yet">
 </div>
 
 </body>

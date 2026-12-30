@@ -6,9 +6,12 @@
 </head>
 <body>
 <section class="error-page">
-    <h1>Page not found</h1>
-    <p>The address may be wrong, or the page may have been removed.</p>
-    <a class="btn btn-main" th:href="@{/}">Back to the home page</a>
+    <div>
+        <h1>Page not found</h1>
+        <p>The address may be wrong, or the page may have been removed.</p>
+        <a class="btn btn-main" th:href="@{/}">Back to the home page</a>
+    </div>
+    <img th:src="@{/images/lost.png}" alt="">
 </section>
 </body>
 </html>

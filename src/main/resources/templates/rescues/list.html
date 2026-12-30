@@ -31,7 +31,10 @@
             </tbody>
         </table>
     </div>
-    <p th:if="${#lists.isEmpty(cases)}">You have not reported an animal yet.</p>
+    <div class="empty" th:if="${#lists.isEmpty(cases)}">
+        <img th:src="@{/images/box.png}" alt="">
+        <p>You have not reported an animal yet. If you see a stray on campus, tell us where it is.</p>
+    </div>
 </section>
 </body>
 </html>
