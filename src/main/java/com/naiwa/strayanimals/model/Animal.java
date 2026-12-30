@@ -1,8 +1,6 @@
 package com.naiwa.strayanimals.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -18,45 +16,38 @@ public class Animal {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // 暂时先存 rescue_case_id 字段，等 ZHOU 合并 RescueCase 后可加上 @ManyToOne(fetch = FetchType.LAZY)
-    @Column(name = "rescue_case_id", nullable = false)
-    private Long rescueCaseId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "rescue_case_id", nullable = false)
+    private RescueCase rescueCase;
 
-    @NotBlank(message = "Animal name is required")
-    @Size(max = 60)
-    @Column(nullable = false, length = 60)
+    @Column(nullable = false, length = 120)
     private String name;
 
-    @NotBlank(message = "Species is required")
-    @Column(nullable = false, length = 10)
-    private String species; // CAT, DOG, OTHER
+    @Column(nullable = false, length = 40)
+    private String species;
 
-    @Column(nullable = false, length = 10)
-    private String sex = "UNKNOWN"; // MALE, FEMALE, UNKNOWN
+    @Column(nullable = false, length = 20)
+    private String sex = "UNKNOWN";
 
     @Column(name = "birth_date")
     private LocalDate birthDate;
 
-    @Size(max = 1000)
-    @Column(length = 1000)
+    @Column(nullable = false, length = 30)
+    private String status = "IN_CARE";
+
+    @Column(columnDefinition = "TEXT")
     private String description;
 
-    @Size(max = 255)
     @Column(name = "photo_path", length = 255)
     private String photoPath;
 
-    @Column(nullable = false, length = 20)
-    private String status = "IN_CARE"; // IN_CARE, AVAILABLE, ADOPTED
-
     @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private LocalDateTime createdAt;
 
-    // 1:N 关联治疗记录，设置 LAZY + CascadeType.ALL + orphanRemoval = true
-    @OneToMany(mappedBy = "animal", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "animal", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<AnimalTreatment> treatments = new ArrayList<>();
 
-    // M:N 关联性格标签，通过 animal_traits 中间表维护，不级联删除 Trait
-    @ManyToMany(fetch = FetchType.LAZY)
+    @ManyToMany
     @JoinTable(
         name = "animal_traits",
         joinColumns = @JoinColumn(name = "animal_id"),
@@ -64,18 +55,21 @@ public class Animal {
     )
     private Set<Trait> traits = new HashSet<>();
 
-    public Animal() {
+    @PrePersist
+    protected void onCreate() {
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
     }
 
-    // 辅助方法：同步维护双向关联
-    public void addTreatment(AnimalTreatment treatment) {
-        treatments.add(treatment);
-        treatment.setAnimal(this);
+    public void addTreatment(AnimalTreatment animalTreatment) {
+        treatments.add(animalTreatment);
+        animalTreatment.setAnimal(this);
     }
 
-    public void removeTreatment(AnimalTreatment treatment) {
-        treatments.remove(treatment);
-        treatment.setAnimal(null);
+    public void removeTreatment(AnimalTreatment animalTreatment) {
+        treatments.remove(animalTreatment);
+        animalTreatment.setAnimal(null);
     }
 
     public Long getId() {
@@ -86,12 +80,12 @@ public class Animal {
         this.id = id;
     }
 
-    public Long getRescueCaseId() {
-        return rescueCaseId;
+    public RescueCase getRescueCase() {
+        return rescueCase;
     }
 
-    public void setRescueCaseId(Long rescueCaseId) {
-        this.rescueCaseId = rescueCaseId;
+    public void setRescueCase(RescueCase rescueCase) {
+        this.rescueCase = rescueCase;
     }
 
     public String getName() {
@@ -126,6 +120,14 @@ public class Animal {
         this.birthDate = birthDate;
     }
 
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
     public String getDescription() {
         return description;
     }
@@ -142,14 +144,6 @@ public class Animal {
         this.photoPath = photoPath;
     }
 
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
-    }
-
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -160,10 +154,6 @@ public class Animal {
 
     public List<AnimalTreatment> getTreatments() {
         return treatments;
-    }
-
-    public void setTreatments(List<AnimalTreatment> treatments) {
-        this.treatments = treatments;
     }
 
     public Set<Trait> getTraits() {

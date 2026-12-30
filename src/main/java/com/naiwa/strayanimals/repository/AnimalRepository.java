@@ -8,16 +8,16 @@ import java.util.List;
 
 public interface AnimalRepository extends JpaRepository<Animal, Long> {
 
-    // 按状态查询动物（例如查询所有 AVAILABLE 可领养的动物）
+    // Query animals by status ordered by creation time descending
     List<Animal> findByStatusOrderByCreatedAtDesc(String status);
 
-    // 按状态和物种筛选（利用数据库索引 ix_animals_status_species）
+    // Filter animals by status and species using index ix_animals_status_species
     List<Animal> findByStatusAndSpeciesOrderByCreatedAtDesc(String status, String species);
 
-    // 查询某个救助案例关联的动物
+    // Find animals linked to a specific rescue case
     List<Animal> findByRescueCaseId(Long rescueCaseId);
 
-    // 领养大厅多条件组合筛选（物种、性别、性格标签，支持任一条件为空）
+    // Multi-criteria search for available animals in the adoption directory
     @Query("""
         SELECT DISTINCT a FROM Animal a
         LEFT JOIN a.traits t

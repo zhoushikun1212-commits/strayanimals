@@ -46,8 +46,8 @@ public class AnimalTreatmentService {
     }
 
     /**
-     * 登记动物已完成的医疗/疫苗/绝育记录。
-     * 注意：不校验 min_age_months 最小年龄门槛——若兽医在 6 个月前已完成绝育，系统必须允许正常登记。
+     * Records a completed medical, vaccination, or neuter treatment for an animal.
+     * Does not enforce min_age_months so treatments performed earlier by a vet can be recorded normally.
      */
     @Transactional
     public AnimalTreatment recordTreatment(
@@ -66,7 +66,7 @@ public class AnimalTreatmentService {
             throw new IllegalArgumentException("Treatment date cannot be in the future.");
         }
 
-        // 防止同一只动物同一天重复登记相同项目（对应 uq_animal_treatment_day）
+        // Prevent duplicate treatment records for the same animal on the same date (uq_animal_treatment_day)
         if (animalTreatmentRepository.existsByAnimalIdAndTreatmentIdAndTreatedOn(animalId, treatmentId, date)) {
             throw new IllegalStateException("This treatment has already been recorded for this animal on " + date);
         }

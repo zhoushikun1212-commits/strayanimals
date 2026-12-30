@@ -85,8 +85,7 @@ public class AnimalService {
     }
 
     /**
-     * 检查动物是否已完成所有必填治疗项目（required = true），并考虑最小年龄门槛（min_age_months）。
-     * 规则：如果某项治疗是必填的，且动物年龄已达到 min_age_months（或无年龄限制），则必须有完成记录。
+     * Checks whether the animal has completed all required treatments eligible for its current age.
      */
     public boolean hasCompletedRequiredTreatments(Animal animal) {
         List<Treatment> requiredTreatments = treatmentRepository.findByRequiredTrue();
@@ -106,8 +105,8 @@ public class AnimalService {
     }
 
     /**
-     * 判断未绝育的动物在领养时是否需要约定绝育截止日期（neuter_due_on）。
-     * 6 个月规则仅用于此业务判断（不限制实际医疗记录录入）。
+     * Evaluates whether an unneutered animal requires a neuter agreement due date upon adoption.
+     * The 6-month group setting applies only to this adoption rule and never blocks recording earlier treatments.
      */
     public boolean requiresNeuterAgreement(Animal animal) {
         Treatment neuterTreatment = treatmentRepository.findByNameIgnoreCase("Neuter")
