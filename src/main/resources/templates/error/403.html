@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>You cannot open this page</title>
+</head>
+<body>
+<section class="error-page">
+    <h1>You cannot open this page</h1>
+    <p>Your account does not have permission for it. Log in with a different account, or ask an administrator.</p>
+    <a class="btn btn-main" th:href="@{/}">Back to the home page</a>
+</section>
+</body>
+</html>

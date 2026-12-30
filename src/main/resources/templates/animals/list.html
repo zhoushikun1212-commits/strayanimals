@@ -1,29 +1,35 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Animals</title>
 </head>
 <body>
-<h1>Animals</h1>
-<table border="1" cellpadding="8">
-    <thead>
-    <tr>
-        <th>Name</th>
-        <th>Species</th>
-        <th>Sex</th>
-        <th>Status</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="animal : ${animals}">
-        <td th:text="${animal.name}">Name</td>
-        <td th:text="${animal.species}">Species</td>
-        <td th:text="${animal.sex}">Sex</td>
-        <td th:text="${animal.status}">Status</td>
-    </tr>
-    </tbody>
-</table>
+<section>
+    <h1>Animals</h1>
+    <div class="table-responsive panel">
+        <table class="table">
+            <thead>
+            <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Species</th>
+                <th scope="col">Sex</th>
+                <th scope="col">Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="animal : ${animals}">
+                <td th:text="${animal.name}">Name</td>
+                <td th:text="${#strings.capitalize(#strings.toLowerCase(animal.species))}">Species</td>
+                <td th:text="${#strings.capitalize(#strings.toLowerCase(animal.sex))}">Sex</td>
+                <td><span th:replace="~{fragments :: status(${animal.status})}">Status</span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(animals)}">
+                <td colspan="4">No animals yet.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
 </body>
 </html>
