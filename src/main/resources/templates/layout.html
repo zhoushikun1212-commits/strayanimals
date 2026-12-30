@@ -44,6 +44,8 @@
                             <li><a class="dropdown-item" th:href="@{/volunteer/animals}">Animals</a></li>
                             <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" th:href="@{/admin/applications}">Applications</a></li>
                             <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" th:href="@{/admin/follow-ups}">Follow-ups</a></li>
+                            <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" th:href="@{/admin/reports}">Reports</a></li>
+                            <li sec:authorize="hasRole('ADMIN')"><a class="dropdown-item" th:href="@{/admin/users}">Users</a></li>
                         </ul>
                     </li>
                 </ul>
