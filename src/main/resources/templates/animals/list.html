@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Animals</title>
+</head>
+<body>
+<h1>Animals</h1>
+<table border="1" cellpadding="8">
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Species</th>
+        <th>Sex</th>
+        <th>Status</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="animal : ${animals}">
+        <td th:text="${animal.name}">Name</td>
+        <td th:text="${animal.species}">Species</td>
+        <td th:text="${animal.sex}">Sex</td>
+        <td th:text="${animal.status}">Status</td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
