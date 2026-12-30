@@ -25,6 +25,8 @@ h2 { font-size: 1.3rem; font-weight: 700; margin: 2.5rem 0 1rem; }
 .site-nav .nav-link:hover,
 .site-nav .nav-link.active { color: #fff; text-decoration: underline; text-underline-offset: .4em; }
 
+.site-nav .nav-user { color: #e6efeb; font-size: .9rem; }
+
 .site-main { flex: 1; padding-top: 2rem; padding-bottom: 3rem; }
 .site-footer { padding: 1.25rem 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
 
@@ -38,6 +40,9 @@ h2 { font-size: 1.3rem; font-weight: 700; margin: 2.5rem 0 1rem; }
 .panel .table { margin-bottom: 0; }
 .panel .table tr:last-child td { border-bottom: 0; }
 .panel .table th { color: var(--muted); font-weight: 600; }
+
+/* Short forms, such as log in and register */
+.form-narrow { max-width: 26rem; }
 
 /* Status labels: green = good, amber = waiting, grey = finished, red = problem */
 .status { display: inline-block; padding: .15rem .6rem; border-radius: 1rem; font-size: .85rem; font-weight: 600; background: #e8e8e4; color: #444b47; }
