@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Users | Stray Animals</title></head>
+<body>
+<section>
+    <h1>Users</h1>
+    <form method="get" th:action="@{/admin/users}" class="row g-3 align-items-end mb-4">
+        <div class="col-sm-4">
+            <label class="form-label" for="role">Role</label>
+            <select class="form-select" id="role" name="role">
+                <option value="">All roles</option>
+                <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${r == selectedRole}"></option>
+            </select>
+        </div>
+        <div class="col-sm-4">
+            <label class="form-label" for="status">Status</label>
+            <select class="form-select" id="status" name="status">
+                <option value="">All statuses</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:selected="${s == selectedStatus}"
+                        th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(s.name(), '_', ' ')))}"></option>
+            </select>
+        </div>
+        <div class="col-sm-4">
+            <button class="btn btn-main">Search</button>
+            <a class="btn btn-outline-main" th:href="@{/admin/users}">Reset</a>
+        </div>
+    </form>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Account</th><th>Adoption</th></tr></thead>
+            <tbody>
+            <tr th:each="account : ${accounts}">
+                <td><a th:href="@{/admin/users/{id}(id=${account.id})}" th:text="${account.fullName}"></a></td>
+                <td th:text="${account.email}"></td>
+                <td th:text="${account.role}"></td>
+                <td><span th:replace="~{fragments :: status(${account.active ? 'ACTIVE' : 'DISABLED'})}"></span></td>
+                <td><span th:replace="~{fragments :: status(${account.canAdopt ? 'ELIGIBLE' : 'SUSPENDED'})}"></span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(accounts)}"><td colspan="5">No users match these filters.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>
