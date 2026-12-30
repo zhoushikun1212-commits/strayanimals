@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>User details | Stray Animals</title></head>
+<body>
+<section>
+    <a th:href="@{/admin/users}">Back to users</a>
+    <h1 class="mt-3" th:text="${account.fullName}"></h1>
+    <p><span th:text="${account.email}"></span>
+        <span th:if="${!#strings.isEmpty(account.phone)}" th:text="| · ${account.phone}|"></span>
+    </p>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <h2>Account <span th:replace="~{fragments :: status(${account.active ? 'ACTIVE' : 'DISABLED'})}"></span></h2>
+            <div th:if="${self}">
+                <p th:text="|Role: ${account.role}|"></p>
+                <p>You cannot change your own role or disable your account.</p>
+            </div>
+            <div th:unless="${self}">
+                <form method="post" th:action="@{/admin/users/{id}/role(id=${account.id})}" th:object="${roleForm}">
+                    <label class="form-label" for="role">Role</label>
+                    <select class="form-select" th:field="*{role}">
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option>
+                    </select>
+                    <div class="text-danger" th:if="${#fields.hasErrors('role')}">Choose a valid role.</div>
+                    <button class="btn btn-main my-3">Save role</button>
+                </form>
+                <form th:if="${account.active}" method="post" th:action="@{/admin/users/{id}/disable(id=${account.id})}">
+                    <button class="btn btn-outline-danger">Disable account</button>
+                </form>
+                <form th:unless="${account.active}" method="post" th:action="@{/admin/users/{id}/enable(id=${account.id})}">
+                    <button class="btn btn-outline-main">Enable account</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-6 offset-lg-1">
+            <h2>Adoption <span th:replace="~{fragments :: status(${account.canAdopt ? 'ELIGIBLE' : 'SUSPENDED'})}"></span></h2>
+            <p>Suspending adoption does not block login.</p>
+            <form th:if="${account.canAdopt}" method="post" th:object="${suspensionForm}"
+                  th:action="@{/admin/users/{id}/suspend(id=${account.id})}">
+                <label class="form-label" for="reason">Suspension reason (up to 500 characters)</label>
+                <textarea class="form-control" th:field="*{reason}" rows="4" maxlength="500" required></textarea>
+                <div class="text-danger" th:errors="*{reason}"></div>
+                <button class="btn btn-outline-danger mt-3">Suspend adoption</button>
+            </form>
+            <form th:unless="${account.canAdopt}" method="post" th:action="@{/admin/users/{id}/restore(id=${account.id})}">
+                <strong>Suspension reason</strong>
+                <p class="text-break" th:text="${account.suspendReason}"></p>
+                <button class="btn btn-main">Restore adoption eligibility</button>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>
