@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Report details | Stray Animals</title></head>
+<body>
+<section>
+    <a th:href="@{/admin/reports}">Back to reports</a>
+    <h1 class="mt-3" th:text="|Report ${report.id} · ${report.application.animal.name}|"></h1>
+    <span th:replace="~{fragments :: status(${report.status})}"></span>
+    <div class="row g-4 mt-1">
+        <div class="col-lg-6">
+            <h2>Submitted details</h2>
+            <dl>
+                <dt>Reporter</dt>
+                <dd class="text-break" th:text="|${report.reporter.fullName} (${report.reporter.email})|"></dd>
+                <dt>Submitted</dt>
+                <dd th:text="${#temporals.format(report.createdAt, 'dd MMM yyyy HH:mm', reportLocale)}"></dd>
+                <dt>Adopter</dt>
+                <dd th:text="${report.application.applicant.fullName}"></dd>
+                <dt>Description</dt>
+                <dd class="text-break" th:text="${report.description}"></dd>
+            </dl>
+            <div th:if="${report.photoPath != null}">
+                <div th:replace="~{fragments :: photo(${report.photoPath}, 'Report photo')}"></div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <h2>Review</h2>
+            <form th:if="${report.status.name() == 'OPEN'}" method="post" th:object="${reportReviewForm}"
+                  th:action="@{/admin/reports/{id}/confirm(id=${report.id})}" novalidate>
+                <label class="form-label" for="note">Review note (required, up to 1000 characters)</label>
+                <textarea class="form-control" rows="5" th:field="*{note}" maxlength="1000" required></textarea>
+                <div class="text-danger" th:errors="*{note}"></div>
+                <p class="mt-3">Decisions are final. Confirming a report does not suspend the adopter.</p>
+                <button class="btn btn-main">Confirm report</button>
+                <button class="btn btn-outline-main"
+                        th:formaction="@{/admin/reports/{id}/dismiss(id=${report.id})}">Dismiss report</button>
+            </form>
+            <div th:unless="${report.status.name() == 'OPEN'}">
+                <p th:text="|Reviewed by ${report.handler.fullName} on ${#temporals.format(report.handledAt, 'dd MMM yyyy HH:mm', reportLocale)}|"></p>
+                <p class="text-break" th:text="${report.adminNote}"></p>
+                <a th:if="${report.status.name() == 'CONFIRMED'}" class="btn btn-outline-main"
+                   th:href="@{/admin/users/{id}(id=${report.application.applicant.id})}">Manage adopter</a>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
