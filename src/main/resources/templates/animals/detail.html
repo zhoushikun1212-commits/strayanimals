@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="${animal.name}">Animal details</title>
+</head>
+<body>
+<section>
+    <div class="mb-3 d-flex justify-content-between align-items-center">
+        <a class="btn btn-outline-secondary btn-sm" th:href="@{/animals}">&larr; Back to animals</a>
+        <a class="btn btn-outline-secondary btn-sm" th:href="@{/volunteer/animals/{id}(id=${animal.id})}"
+           sec:authorize="hasAnyRole('VOLUNTEER', 'ADMIN')">Manage in volunteer panel</a>
+    </div>
+
+    <div class="panel mb-4">
+        <div class="row g-4">
+            <div class="col-md-5">
+                <div th:replace="~{fragments :: photo(${animal.photoPath}, ${animal.name})}"></div>
+            </div>
+            <div class="col-md-7">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h1 class="mb-0" th:text="${animal.name}">Animal name</h1>
+                    <span th:replace="~{fragments :: status(${animal.status})}">Status</span>
+                </div>
+
+                <dl class="row mt-3 mb-3">
+                    <dt class="col-sm-4">Species</dt>
+                    <dd class="col-sm-8" th:text="${#strings.capitalize(#strings.toLowerCase(animal.species))}">Species</dd>
+
+                    <dt class="col-sm-4">Sex</dt>
+                    <dd class="col-sm-8" th:text="${#strings.capitalize(#strings.toLowerCase(animal.sex))}">Sex</dd>
+
+                    <dt class="col-sm-4">Age</dt>
+                    <dd class="col-sm-8">
+                        <span th:if="${ageMonths != null}" th:text="${ageMonths + ' months'}">12 months</span>
+                        <span th:if="${ageMonths == null}">Unknown</span>
+                    </dd>
+
+                    <dt class="col-sm-4">Traits</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge bg-light text-dark border me-1"
+                              th:each="trait : ${animal.traits}"
+                              th:text="${trait.name}">Trait</span>
+                        <span class="text-muted" th:if="${#sets.isEmpty(animal.traits)}">None listed</span>
+                    </dd>
+                </dl>
+
+                <p th:text="${animal.description != null and !animal.description.isBlank() ? animal.description : 'No description provided.'}">Description</p>
+
+                <div class="alert alert-warning small" th:if="${animal.status == 'AVAILABLE' and requiresNeuterAgreement}">
+                    This animal is currently too young for neuter surgery. Adopters will be asked to commit to a neuter due date upon application.
+                </div>
+
+                <div class="mt-4" th:if="${animal.status == 'AVAILABLE'}">
+                    <a class="btn btn-main" th:href="@{/animals/{id}/apply(id=${animal.id})}">Apply to adopt</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2 class="h5 mb-3">Medical &amp; treatment history</h2>
+        <div class="table-responsive" th:if="${!#lists.isEmpty(treatments)}">
+            <table class="table mb-0">
+                <thead>
+                <tr>
+                    <th scope="col">Treatment</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">Clinic</th>
+                    <th scope="col">Notes</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="record : ${treatments}">
+                    <td th:text="${record.treatment.name}">Vaccination</td>
+                    <td th:text="${record.treatedOn}">2026-01-01</td>
+                    <td th:text="${record.clinic != null and !record.clinic.isBlank() ? record.clinic : '-'}">Clinic</td>
+                    <td th:text="${record.note != null and !record.note.isBlank() ? record.note : '-'}">-</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="text-muted mb-0" th:if="${#lists.isEmpty(treatments)}">No treatment records yet.</p>
+    </div>
+</section>
+</body>
+</html>

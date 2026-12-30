@@ -1,34 +1,78 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout :: layout(~{::title}, ~{::section})}">
 <head>
     <title>Animals</title>
 </head>
 <body>
 <section>
-    <h1>Animals</h1>
-    <div class="table-responsive panel">
-        <table class="table">
-            <thead>
-            <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Species</th>
-                <th scope="col">Sex</th>
-                <th scope="col">Status</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="animal : ${animals}">
-                <td th:text="${animal.name}">Name</td>
-                <td th:text="${#strings.capitalize(#strings.toLowerCase(animal.species))}">Species</td>
-                <td th:text="${#strings.capitalize(#strings.toLowerCase(animal.sex))}">Sex</td>
-                <td><span th:replace="~{fragments :: status(${animal.status})}">Status</span></td>
-            </tr>
-            <tr th:if="${#lists.isEmpty(animals)}">
-                <td colspan="4">No animals yet.</td>
-            </tr>
-            </tbody>
-        </table>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="mb-0">Animals</h1>
+        <a class="btn btn-outline-secondary btn-sm" th:href="@{/volunteer/animals}"
+           sec:authorize="hasAnyRole('VOLUNTEER', 'ADMIN')">Manage animals</a>
+    </div>
+
+    <form class="panel mb-4" method="get" th:action="@{/animals}">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="species">Species</label>
+                <select class="form-select" id="species" name="species">
+                    <option value="">All species</option>
+                    <option value="DOG" th:selected="${selectedSpecies == 'DOG'}">Dog</option>
+                    <option value="CAT" th:selected="${selectedSpecies == 'CAT'}">Cat</option>
+                    <option value="OTHER" th:selected="${selectedSpecies == 'OTHER'}">Other</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="traitId">Trait</label>
+                <select class="form-select" id="traitId" name="traitId">
+                    <option value="">All traits</option>
+                    <option th:each="trait : ${traits}"
+                            th:value="${trait.id}"
+                            th:text="${trait.name}"
+                            th:selected="${selectedTraitId != null and selectedTraitId == trait.id}">Trait</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button class="btn btn-main" type="submit">Search</button>
+                <a class="btn btn-outline-secondary" th:href="@{/animals}">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="row g-4" th:if="${!#lists.isEmpty(animals)}">
+        <div class="col-md-6 col-lg-4" th:each="animal : ${animals}">
+            <div class="panel h-100 d-flex flex-column">
+                <div class="mb-3">
+                    <div th:replace="~{fragments :: photo(${animal.photoPath}, ${animal.name})}"></div>
+                </div>
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h2 class="h5 mb-0">
+                        <a class="text-decoration-none" th:href="@{/animals/{id}(id=${animal.id})}" th:text="${animal.name}">Name</a>
+                    </h2>
+                    <span th:replace="~{fragments :: status(${animal.status})}">Status</span>
+                </div>
+                <p class="text-muted small mb-2">
+                    <span th:text="${#strings.capitalize(#strings.toLowerCase(animal.species))}">Species</span>
+                    &middot;
+                    <span th:text="${#strings.capitalize(#strings.toLowerCase(animal.sex))}">Sex</span>
+                </p>
+                <div class="mb-3" th:if="${!#sets.isEmpty(animal.traits)}">
+                    <span class="badge bg-light text-dark border me-1"
+                          th:each="trait : ${animal.traits}"
+                          th:text="${trait.name}">Trait</span>
+                </div>
+                <p class="small text-muted flex-grow-1"
+                   th:text="${animal.description != null and !animal.description.isBlank() ? #strings.abbreviate(animal.description, 100) : 'No description provided.'}">Description</p>
+                <div class="mt-2">
+                    <a class="btn btn-outline-secondary btn-sm w-100" th:href="@{/animals/{id}(id=${animal.id})}">View details</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel" th:if="${#lists.isEmpty(animals)}">
+        <p class="mb-0">No animals matched your search.</p>
     </div>
 </section>
 </body>

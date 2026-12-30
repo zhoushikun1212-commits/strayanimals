@@ -9,11 +9,14 @@ import com.naiwa.strayanimals.repository.AnimalRepository;
 import com.naiwa.strayanimals.repository.AnimalTreatmentRepository;
 import com.naiwa.strayanimals.repository.TraitRepository;
 import com.naiwa.strayanimals.repository.TreatmentRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -43,7 +46,7 @@ public class AnimalService {
 
     public Animal getAnimalById(Long id) {
         return animalRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Animal not found with id: " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Animal not found"));
     }
 
     public List<Animal> searchAvailableAnimals(String species, String sex, Long traitId) {
@@ -76,7 +79,8 @@ public class AnimalService {
         Animal existing = getAnimalById(id);
         existing.setName(updatedData.getName());
         existing.setSpecies(updatedData.getSpecies());
-        existing.setSex(updatedData.getSex() != null ? updatedData.getSex() : "UNKNOWN");
+        existing.setSex(updatedData.getSex() != null && !updatedData.getSex().isBlank()
+                ? updatedData.getSex() : "UNKNOWN");
         existing.setBirthDate(updatedData.getBirthDate());
         existing.setDescription(updatedData.getDescription());
         if (updatedData.getPhotoPath() != null && !updatedData.getPhotoPath().isBlank()) {
@@ -84,15 +88,20 @@ public class AnimalService {
         }
         if (traitIds != null) {
             existing.setTraits(new HashSet<>(traitRepository.findAllById(traitIds)));
+        } else {
+            existing.setTraits(new HashSet<>());
         }
         return animalRepository.save(existing);
     }
 
-    /**
-     * R1: every required treatment must be recorded.
-     * Only the neuter treatment can wait, and only when the animal is known to be too young.
-     */
-    public boolean hasCompletedRequiredTreatments(Animal animal) {
+    @Transactional
+    public void deleteAnimal(Long id) {
+        Animal animal = getAnimalById(id);
+        animalRepository.delete(animal);
+    }
+
+    public List<String> getMissingRequiredTreatments(Animal animal) {
+        List<String> missing = new ArrayList<>();
         Integer ageMonths = calculateAgeInMonths(animal.getBirthDate());
         for (Treatment treatment : treatmentRepository.findByRequiredTrue()) {
             Integer minAge = treatment.getMinAgeMonths();
@@ -100,16 +109,16 @@ public class AnimalService {
                     && minAge != null && ageMonths != null && ageMonths < minAge;
             if (!canWait && !animalTreatmentRepository.existsByAnimalIdAndTreatmentId(
                     animal.getId(), treatment.getId())) {
-                return false;
+                missing.add(treatment.getName());
             }
         }
-        return true;
+        return missing;
     }
 
-    /**
-     * Evaluates whether an unneutered animal requires a neuter agreement due date upon adoption.
-     * The 6-month group setting applies only to this adoption rule and never blocks recording earlier treatments.
-     */
+    public boolean hasCompletedRequiredTreatments(Animal animal) {
+        return getMissingRequiredTreatments(animal).isEmpty();
+    }
+
     public boolean requiresNeuterAgreement(Animal animal) {
         Treatment neuterTreatment = treatmentRepository.findByNameIgnoreCase("Neuter")
                 .or(() -> treatmentRepository.findByNameIgnoreCase("Spay/Neuter"))

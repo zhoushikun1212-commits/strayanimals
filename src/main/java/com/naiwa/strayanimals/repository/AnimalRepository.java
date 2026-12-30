@@ -8,16 +8,14 @@ import java.util.List;
 
 public interface AnimalRepository extends JpaRepository<Animal, Long> {
 
-    // Query animals by status ordered by creation time descending
     List<Animal> findByStatusOrderByCreatedAtDesc(String status);
 
-    // Filter animals by status and species using index ix_animals_status_species
     List<Animal> findByStatusAndSpeciesOrderByCreatedAtDesc(String status, String species);
 
-    // Find animals linked to a specific rescue case
     List<Animal> findByRescueCaseId(Long rescueCaseId);
 
-    // Multi-criteria search for available animals in the adoption directory
+    long countByStatus(String status);
+
     @Query("""
         SELECT DISTINCT a FROM Animal a
         LEFT JOIN a.traits t
@@ -30,6 +28,20 @@ public interface AnimalRepository extends JpaRepository<Animal, Long> {
     List<Animal> searchAvailableAnimals(
         @Param("species") String species,
         @Param("sex") String sex,
+        @Param("traitId") Long traitId
+    );
+
+    @Query("""
+        SELECT DISTINCT a FROM Animal a
+        LEFT JOIN a.traits t
+        WHERE (:status IS NULL OR :status = '' OR a.status = :status)
+          AND (:species IS NULL OR :species = '' OR a.species = :species)
+          AND (:traitId IS NULL OR t.id = :traitId)
+        ORDER BY a.createdAt DESC
+    """)
+    List<Animal> searchAnimals(
+        @Param("status") String status,
+        @Param("species") String species,
         @Param("traitId") Long traitId
     );
 }

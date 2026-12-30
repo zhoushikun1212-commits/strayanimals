@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="${animal != null ? 'Edit animal' : 'Add animal'}">Animal form</title>
+</head>
+<body>
+<section class="form-narrow">
+    <div class="mb-3">
+        <a class="btn btn-outline-secondary btn-sm" th:href="@{/volunteer/animals}">&larr; Back to list</a>
+    </div>
+
+    <h1 th:text="${animal != null ? 'Edit animal' : 'Add animal'}">Add animal</h1>
+
+    <form method="post"
+          th:action="${animal != null ? '/volunteer/animals/' + animal.id : '/volunteer/animals'}"
+          th:object="${form}"
+          enctype="multipart/form-data"
+          novalidate>
+
+        <div class="mb-3" th:if="${animal == null}">
+            <label class="form-label" for="rescueCaseId">Rescued case</label>
+            <select class="form-select" id="rescueCaseId" th:field="*{rescueCaseId}" th:errorclass="is-invalid">
+                <option value="">Select a rescued case...</option>
+                <option th:each="rc : ${rescuedCases}"
+                        th:value="${rc.id}"
+                        th:text="${'Case #' + rc.id + ' - ' + rc.location}">Case #1</option>
+            </select>
+            <div class="invalid-feedback" th:errors="*{rescueCaseId}">Error</div>
+            <div class="form-text" th:if="${#lists.isEmpty(rescuedCases)}">
+                No rescue cases with status RESCUED are currently available.
+            </div>
+        </div>
+        <input type="hidden" th:if="${animal != null}" th:field="*{rescueCaseId}">
+
+        <div class="mb-3">
+            <label class="form-label" for="name">Name</label>
+            <input class="form-control" type="text" id="name" th:field="*{name}" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{name}">Error</div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="form-label" for="species">Species</label>
+                <select class="form-select" id="species" th:field="*{species}" th:errorclass="is-invalid">
+                    <option value="">Select species...</option>
+                    <option value="DOG">Dog</option>
+                    <option value="CAT">Cat</option>
+                    <option value="OTHER">Other</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{species}">Error</div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="sex">Sex</label>
+                <select class="form-select" id="sex" th:field="*{sex}" th:errorclass="is-invalid">
+                    <option value="UNKNOWN">Unknown</option>
+                    <option value="MALE">Male</option>
+                    <option value="FEMALE">Female</option>
+                </select>
+                <div class="invalid-feedback" th:errors="*{sex}">Error</div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="birthDate">Estimated birth date (optional)</label>
+            <input class="form-control" type="date" id="birthDate" th:field="*{birthDate}" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{birthDate}">Error</div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Traits</label>
+            <div class="row g-2">
+                <div class="col-6" th:each="trait : ${traits}">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox"
+                               th:id="${'trait-' + trait.id}"
+                               th:value="${trait.id}"
+                               th:field="*{traitIds}">
+                        <label class="form-check-label" th:for="${'trait-' + trait.id}" th:text="${trait.name}">Trait</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="description">Description (optional)</label>
+            <textarea class="form-control" id="description" rows="3" th:field="*{description}" th:errorclass="is-invalid"></textarea>
+            <div class="invalid-feedback" th:errors="*{description}">Error</div>
+        </div>
+
+        <div class="mb-3" th:if="${animal != null and animal.photoPath != null}">
+            <label class="form-label">Current photo</label>
+            <div th:replace="~{fragments :: photo(${animal.photoPath}, ${animal.name})}"></div>
+        </div>
+
+        <div th:replace="~{fragments :: photoInput}"></div>
+
+        <div class="d-flex gap-2">
+            <button class="btn btn-main" type="submit" th:text="${animal != null ? 'Save changes' : 'Create animal'}">Save</button>
+            <a class="btn btn-outline-secondary" th:href="@{/volunteer/animals}">Cancel</a>
+        </div>
+    </form>
+</section>
+</body>
+</html>
