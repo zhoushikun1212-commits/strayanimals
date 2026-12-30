@@ -45,10 +45,6 @@ public class AnimalTreatmentService {
         return animalTreatmentRepository.findByAnimalIdOrderByTreatedOnDesc(animalId);
     }
 
-    /**
-     * Records a completed medical, vaccination, or neuter treatment for an animal.
-     * Does not enforce min_age_months so treatments performed earlier by a vet can be recorded normally.
-     */
     @Transactional
     public AnimalTreatment recordTreatment(
             Long animalId,
@@ -66,7 +62,6 @@ public class AnimalTreatmentService {
             throw new IllegalArgumentException("Treatment date cannot be in the future.");
         }
 
-        // Prevent duplicate treatment records for the same animal on the same date (uq_animal_treatment_day)
         if (animalTreatmentRepository.existsByAnimalIdAndTreatmentIdAndTreatedOn(animalId, treatmentId, date)) {
             throw new IllegalStateException("This treatment has already been recorded for this animal on " + date);
         }
@@ -83,9 +78,11 @@ public class AnimalTreatmentService {
 
     @Transactional
     public void deleteTreatmentRecord(Long recordId) {
-        if (!animalTreatmentRepository.existsById(recordId)) {
-            throw new IllegalArgumentException("Treatment record not found with id: " + recordId);
+        AnimalTreatment record = animalTreatmentRepository.findById(recordId)
+                .orElseThrow(() -> new IllegalArgumentException("Treatment record not found with id: " + recordId));
+        if (!"IN_CARE".equals(record.getAnimal().getStatus())) {
+            throw new IllegalStateException("Treatment records can only be deleted while the animal is in care.");
         }
-        animalTreatmentRepository.deleteById(recordId);
+        animalTreatmentRepository.delete(record);
     }
 }

@@ -24,7 +24,7 @@
                 <option value="">Select a rescued case...</option>
                 <option th:each="rc : ${rescuedCases}"
                         th:value="${rc.id}"
-                        th:text="${'Case #' + rc.id + ' - ' + rc.locationText}">Case #1</option>
+                        th:text="${'Case #' + rc.id + ' - ' + rc.location}">Case #1</option>
             </select>
             <div class="invalid-feedback" th:errors="*{rescueCaseId}">Error</div>
             <div class="form-text" th:if="${#lists.isEmpty(rescuedCases)}">
