@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Rescue summary</title>
+</head>
+<body>
+<section>
+    <a class="btn btn-outline-secondary btn-sm mb-3" th:href="@{/volunteer/rescues}">&larr; Back to the list</a>
+    <h1>Rescue summary</h1>
+
+    <div class="row g-3">
+        <div class="col-6 col-md-3" th:each="entry : ${statusCounts}">
+            <a class="panel d-block text-center text-decoration-none py-3"
+               th:href="@{/volunteer/rescues(status=${entry.key})}">
+                <span th:replace="~{fragments :: status(${entry.key})}">Status</span>
+                <strong class="d-block fs-2 text-dark" th:text="${entry.value}">0</strong>
+            </a>
+        </div>
+    </div>
+
+    <h2>Animals rescued per month</h2>
+    <div class="panel table-responsive" th:unless="${#lists.isEmpty(monthCounts)}">
+        <table class="table">
+            <thead>
+            <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Rescued cases</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="line : ${monthCounts}">
+                <td th:text="${line.yearMonth}">2026-01</td>
+                <td th:text="${line.total}">0</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p th:if="${#lists.isEmpty(monthCounts)}">No animal has been rescued yet.</p>
+</section>
+</body>
+</html>
