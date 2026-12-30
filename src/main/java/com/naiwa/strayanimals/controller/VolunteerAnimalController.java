@@ -19,9 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 @Controller
 @RequestMapping("/volunteer/animals")
@@ -52,12 +50,8 @@ public class VolunteerAnimalController {
                        @RequestParam(required = false) Long traitId,
                        Model model) {
         List<Animal> animals = animalRepository.searchAnimals(status, species, traitId);
-        Map<Long, List<String>> missingTreatmentsMap = new LinkedHashMap<>();
-        for (Animal animal : animals) {
-            missingTreatmentsMap.put(animal.getId(), animalService.getMissingRequiredTreatments(animal));
-        }
         model.addAttribute("animals", animals);
-        model.addAttribute("missingTreatmentsMap", missingTreatmentsMap);
+        model.addAttribute("missingTreatmentsMap", animalService.getMissingRequiredTreatments(animals));
         model.addAttribute("traits", animalTreatmentService.getAllTraits());
         model.addAttribute("inCareCount", animalRepository.countByStatus("IN_CARE"));
         model.addAttribute("availableCount", animalRepository.countByStatus("AVAILABLE"));

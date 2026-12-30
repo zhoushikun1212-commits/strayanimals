@@ -51,8 +51,11 @@
                     This animal is currently too young for neuter surgery. Adopters will be asked to commit to a neuter due date upon application.
                 </div>
 
-                <div class="mt-4" th:if="${animal.status == 'AVAILABLE'}">
+                <div class="mt-4" th:if="${animal.status == 'AVAILABLE'}" sec:authorize="!hasAnyRole('VOLUNTEER', 'ADMIN')">
                     <a class="btn btn-main" th:href="@{/animals/{id}/apply(id=${animal.id})}">Apply to adopt</a>
+                </div>
+                <div class="mt-4" th:if="${animal.status == 'ADOPTED'}">
+                    <a class="btn btn-outline-secondary btn-sm" th:href="@{/animals/{id}/report(id=${animal.id})}">Report a concern</a>
                 </div>
             </div>
         </div>
