@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -76,7 +77,8 @@ public class AnimalService {
         Animal existing = getAnimalById(id);
         existing.setName(updatedData.getName());
         existing.setSpecies(updatedData.getSpecies());
-        existing.setSex(updatedData.getSex() != null ? updatedData.getSex() : "UNKNOWN");
+        existing.setSex(updatedData.getSex() != null && !updatedData.getSex().isBlank()
+                ? updatedData.getSex() : "UNKNOWN");
         existing.setBirthDate(updatedData.getBirthDate());
         existing.setDescription(updatedData.getDescription());
         if (updatedData.getPhotoPath() != null && !updatedData.getPhotoPath().isBlank()) {
@@ -84,15 +86,20 @@ public class AnimalService {
         }
         if (traitIds != null) {
             existing.setTraits(new HashSet<>(traitRepository.findAllById(traitIds)));
+        } else {
+            existing.setTraits(new HashSet<>());
         }
         return animalRepository.save(existing);
     }
 
-    /**
-     * R1: every required treatment must be recorded.
-     * Only the neuter treatment can wait, and only when the animal is known to be too young.
-     */
-    public boolean hasCompletedRequiredTreatments(Animal animal) {
+    @Transactional
+    public void deleteAnimal(Long id) {
+        Animal animal = getAnimalById(id);
+        animalRepository.delete(animal);
+    }
+
+    public List<String> getMissingRequiredTreatments(Animal animal) {
+        List<String> missing = new ArrayList<>();
         Integer ageMonths = calculateAgeInMonths(animal.getBirthDate());
         for (Treatment treatment : treatmentRepository.findByRequiredTrue()) {
             Integer minAge = treatment.getMinAgeMonths();
@@ -100,10 +107,18 @@ public class AnimalService {
                     && minAge != null && ageMonths != null && ageMonths < minAge;
             if (!canWait && !animalTreatmentRepository.existsByAnimalIdAndTreatmentId(
                     animal.getId(), treatment.getId())) {
-                return false;
+                missing.add(treatment.getName());
             }
         }
-        return true;
+        return missing;
+    }
+
+    /**
+     * R1: every required treatment must be recorded.
+     * Only the neuter treatment can wait, and only when the animal is known to be too young.
+     */
+    public boolean hasCompletedRequiredTreatments(Animal animal) {
+        return getMissingRequiredTreatments(animal).isEmpty();
     }
 
     /**
