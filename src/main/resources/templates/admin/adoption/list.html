@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Manage applications</title></head>
+<body>
+<section>
+<h1>Adoption applications</h1>
+<a th:href="@{/admin/applications/statistics}">View statistics</a>
+<form method="get" th:action="@{/admin/applications}" class="row g-2 my-3 align-items-end">
+    <label class="col-sm-5">Animal name<input class="form-control" name="animal" th:value="${animal}"></label>
+    <label class="col-sm-4">Status
+        <select class="form-select" name="status">
+            <option value="">All statuses</option>
+            <option th:each="s : ${statuses}" th:value="${s}" th:selected="${s == selected}" th:text="${s}"></option>
+        </select>
+    </label>
+    <div class="col-sm-3"><button class="btn btn-main">Search</button> <a th:href="@{/admin/applications}">Reset</a></div>
+</form>
+<p th:if="${rows.isEmpty()}">No matching applications.</p>
+<div class="table-responsive" th:unless="${rows.isEmpty()}">
+    <table class="table">
+        <thead><tr><th>ID</th><th>Animal</th><th>Applicant</th><th>Submitted</th><th>Status</th></tr></thead>
+        <tbody><tr th:each="a : ${rows}">
+            <td th:text="${a.id}"></td><td th:text="${a.animal.name}"></td>
+            <td th:text="${a.applicant.fullName}"></td><td th:text="${a.submittedAt.toLocalDate()}"></td>
+            <td><span th:replace="~{fragments :: status(${a.status.name()})}"></span></td>
+        </tr></tbody>
+    </table>
+</div>
+</section>
+</body>
+</html>

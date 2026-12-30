@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head><title>Adoption statistics</title></head>
+<body>
+<section>
+<a th:href="@{/admin/applications}">All applications</a>
+<h1>Adoption statistics</h1>
+<div class="row g-3 my-3">
+    <div class="col-sm-4" th:each="entry : ${counts}">
+        <div class="card card-body">
+            <span th:replace="~{fragments :: status(${entry.key.name()})}"></span>
+            <strong class="fs-2" th:text="${entry.value}"></strong>
+        </div>
+    </div>
+</div>
+<h2>Approval rate</h2>
+<p class="fs-3" th:text="${rate}"></p>
+<p>Approved applications divided by all approved and rejected applications.</p>
+</section>
+</body>
+</html>
