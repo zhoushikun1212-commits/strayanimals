@@ -10,7 +10,7 @@ public class Report {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "application_id")
     private AdoptionApplication application;
 
@@ -29,7 +29,7 @@ public class Report {
     @Column(length = 1000)
     private String adminNote;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "handler_id")
     private User handler;
 
