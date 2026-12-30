@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="${rescueCase == null} ? 'Report a stray' : 'Edit report'">Report a stray</title>
+</head>
+<body>
+<section class="form-narrow">
+    <h1 th:text="${rescueCase == null} ? 'Report a stray' : 'Edit report'">Report a stray</h1>
+    <form method="post" enctype="multipart/form-data" th:object="${form}" novalidate
+          th:action="${rescueCase == null} ? @{/rescues} : @{/rescues/{id}(id=${rescueCase.id})}">
+        <div class="mb-3">
+            <label class="form-label" for="location">Where did you see the animal?</label>
+            <input class="form-control" type="text" th:field="*{location}" th:errorclass="is-invalid"
+                   placeholder="For example: Library, bicycle racks">
+            <div class="invalid-feedback" th:errors="*{location}">Error</div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="description">Describe the animal</label>
+            <textarea class="form-control" rows="4" th:field="*{description}" th:errorclass="is-invalid"
+                      placeholder="For example: small grey cat, limping"></textarea>
+            <div class="invalid-feedback" th:errors="*{description}">Error</div>
+        </div>
+        <div class="mb-3" th:if="${rescueCase != null and rescueCase.photoPath != null}">
+            <p class="form-label">Current photo</p>
+            <div th:replace="~{fragments :: photo(${rescueCase.photoPath}, 'Reported animal')}"></div>
+        </div>
+        <div th:replace="~{fragments :: photoInput}"></div>
+        <button class="btn btn-main" type="submit" th:text="${rescueCase == null} ? 'Send report' : 'Save changes'">Send report</button>
+        <a class="btn btn-outline-secondary"
+           th:href="${rescueCase == null} ? @{/rescues} : @{/rescues/{id}(id=${rescueCase.id})}">Cancel</a>
+    </form>
+</section>
+</body>
+</html>
