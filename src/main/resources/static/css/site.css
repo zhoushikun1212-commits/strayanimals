@@ -1,0 +1,58 @@
+/* Site styles, loaded after Bootstrap. */
+:root {
+    --ink: #22332d;
+    --muted: #5a6a63;
+    --forest: #2f5d50;
+    --forest-dark: #234a3f;
+    --cream: #faf7f1;
+    --line: #e3dccd;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--cream);
+    color: var(--ink);
+}
+
+h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 1.25rem; }
+h2 { font-size: 1.3rem; font-weight: 700; margin: 2.5rem 0 1rem; }
+
+.site-nav { background: var(--forest); }
+.site-nav .navbar-brand { font-weight: 700; }
+.site-nav .nav-link { color: #e6efeb; }
+.site-nav .nav-link:hover,
+.site-nav .nav-link.active { color: #fff; text-decoration: underline; text-underline-offset: .4em; }
+
+.site-main { flex: 1; padding-top: 2rem; padding-bottom: 3rem; }
+.site-footer { padding: 1.25rem 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+
+.btn-main { background: var(--forest); color: #fff; }
+.btn-main:hover, .btn-main:focus { background: var(--forest-dark); color: #fff; }
+.btn-outline-main { border-color: var(--forest); color: var(--forest); }
+.btn-outline-main:hover, .btn-outline-main:focus { background: var(--forest); color: #fff; }
+
+/* White box for tables and forms */
+.panel { background: #fff; border: 1px solid var(--line); border-radius: .5rem; padding: .5rem 1rem; }
+.panel .table { margin-bottom: 0; }
+.panel .table tr:last-child td { border-bottom: 0; }
+.panel .table th { color: var(--muted); font-weight: 600; }
+
+/* Status labels: green = good, amber = waiting, grey = finished, red = problem */
+.status { display: inline-block; padding: .15rem .6rem; border-radius: 1rem; font-size: .85rem; font-weight: 600; background: #e8e8e4; color: #444b47; }
+.status-AVAILABLE, .status-RESCUED, .status-APPROVED, .status-PASSED { background: #dcefe3; color: #1d5a38; }
+.status-IN_CARE, .status-REPORTED, .status-ASSIGNED, .status-PENDING, .status-WAITING, .status-SUBMITTED, .status-OPEN { background: #fbeacb; color: #7a4700; }
+.status-REJECTED, .status-PROBLEM, .status-CONFIRMED { background: #f8dcd8; color: #8c2318; }
+
+/* Home page */
+.intro { padding: 1.5rem 0 .5rem; max-width: 40rem; }
+.intro h1 { font-size: 2.4rem; margin-bottom: .75rem; }
+.intro .btn { margin: 0 .5rem .5rem 0; }
+.intro p { font-size: 1.1rem; color: var(--muted); margin-bottom: 1.5rem; }
+.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); counter-reset: step; }
+.steps li { counter-increment: step; border-top: 3px solid var(--forest); padding-top: .75rem; color: var(--muted); }
+.steps strong { display: block; color: var(--ink); font-size: 1.05rem; margin-bottom: .25rem; }
+.steps strong::before { content: counter(step) ". "; }
+
+.error-page { padding: 3rem 0; }

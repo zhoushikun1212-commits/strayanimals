@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Stray Animals</title>
+</head>
+<body>
+<section>
+    <div class="intro">
+        <h1>Help a stray animal find a home</h1>
+        <p>Report an animal you have seen on campus, or apply to adopt one that is ready.</p>
+        <a class="btn btn-main" th:href="@{/animals}">See the animals</a>
+        <a class="btn btn-outline-main" th:href="@{/rescues/new}">Report a stray</a>
+    </div>
+
+    <h2>How it works</h2>
+    <ol class="steps">
+        <li><strong>Report</strong>Tell us where you saw the animal. A volunteer takes the case.</li>
+        <li><strong>Care</strong>The animal gets its vaccine, neutering and deworming.</li>
+        <li><strong>Adopt</strong>Apply, meet our team, and take your new pet home.</li>
+        <li><strong>Follow up</strong>Send a short update after one week, one month and three months.</li>
+    </ol>
+</section>
+</body>
+</html>

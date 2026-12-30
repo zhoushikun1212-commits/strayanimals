@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Coloured status label. IN_CARE is shown as "In care".
+     Use: <span th:replace="~{fragments :: status(${animal.status})}"></span> -->
+<span th:fragment="status(value)" class="status" th:classappend="${'status-' + value}"
+      th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(value, '_', ' ')))}">Status</span>
+
+</body>
+</html>
